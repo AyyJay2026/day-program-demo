@@ -290,4 +290,5 @@ footer .brand{color:#fff;margin-bottom:20px}
  .say{padding:16px 24px 30px}
 }
 nav a,.brand mark{white-space:nowrap}
-.still #motion{background:var(--sun);color:var(--plum);border-radius:99px;padding:8px 18px;font-weight:700;text-decoration:none}
+#motion{border:2px solid #fff;border-radius:99px;padding:6px 16px;font-weight:700;text-decoration:none}
+.still #motion{border-color:var(--sun);background:var(--sun);color:var(--plum);border-radius:99px;padding:8px 18px;font-weight:700;text-decoration:none}

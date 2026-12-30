@@ -25,8 +25,8 @@ const root = document.documentElement;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-// Motion: follows the device setting, and the button at the top turns it off.
-let moving = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Motion: on for everyone at the owner's request. The button at the top turns it off, and the choice is remembered.
+let moving = true;
 try { const saved = localStorage.getItem('motion'); if (saved) moving = saved === 'on'; } catch {}
 const motionButton = $('#motion');
 function setMotion() {
