@@ -32,6 +32,7 @@ const motionButton = $('#motion');
 function setMotion() {
   root.classList.toggle('motion', moving);
   root.classList.toggle('still', !moving);
+  setPlaying(moving);
   motionButton.textContent = moving ? 'Turn off motion' : 'Turn on motion';
   scrolled();
 }
@@ -40,6 +41,31 @@ motionButton.addEventListener('click', () => {
   try { localStorage.setItem('motion', moving ? 'on' : 'off'); } catch {}
   setMotion();
 });
+
+// Hero: the photos move through the day
+const hero = $('.hero'), scenes = $$('.scene'), hours = $$('.hours button'), play = $('#play');
+let scene = 0, playing = false, timer;
+function goTo(n) {
+  if (n !== scene) {
+    scenes.forEach((s, i) => { s.classList.toggle('was', i === scene); s.classList.toggle('on', i === n); });
+    hours.forEach((h, i) => i === n ? h.setAttribute('aria-current', 'true') : h.removeAttribute('aria-current'));
+    scene = n;
+  }
+  clearTimeout(timer);
+  if (playing) timer = setTimeout(() => goTo((scene + 1) % scenes.length), 5500);
+}
+function setPlaying(on) {
+  playing = on;
+  hero.classList.toggle('playing', on); hero.classList.toggle('paused', !on);
+  play.classList.toggle('off', !on);
+  play.setAttribute('aria-label', on ? 'Pause the photos' : 'Play the photos');
+  goTo(scene);
+}
+hours.forEach((h, i) => h.addEventListener('click', () => { goTo(i); setPlaying(false); }));
+play.addEventListener('click', () => {
+  if (!moving) { moving = true; setMotion(); } else setPlaying(!playing);
+});
+new IntersectionObserver(i => { if (playing) { clearTimeout(timer); if (i[0].isIntersecting) goTo(scene); } }).observe(hero);
 
 // A photo that fails to load leaves its colour behind.
 $$('.photo img').forEach(img => {
@@ -59,7 +85,31 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && nav.classList.conta
 const revealer = new IntersectionObserver(items => items.forEach(i => {
   if (i.isIntersecting) { i.target.classList.add('in'); revealer.unobserve(i.target); }
 }), { rootMargin: '0px 0px -8% 0px' });
-$$('.rv, .zoom, .hl').forEach(el => revealer.observe(el));
+$$('.huge').forEach(p => {
+  // Split the statement into words that light up on scroll
+  const walk = n => [...n.childNodes].forEach(k => {
+    if (k.nodeType === 1) return walk(k);
+    const f = document.createDocumentFragment();
+    k.textContent.split(/(\s+)/).forEach(w => {
+      if (!w.trim()) return f.append(w);
+      const s = document.createElement('span'); s.className = 't'; s.textContent = w; f.append(s);
+    });
+    k.replaceWith(f);
+  });
+  walk(p);
+});
+// Section headings rise in word by word, like the hero
+$$('h2').forEach(h => {
+  if (h.closest('.words') || h.children.length) return;
+  const words = h.textContent.trim().split(/\s+/);
+  h.textContent = '';
+  words.forEach((word, i) => {
+    const w = document.createElement('span'), s = document.createElement('span');
+    w.className = 'w'; s.textContent = word; s.style.setProperty('--i', i);
+    w.append(s); h.append(i ? ' ' : '', w);
+  });
+});
+$$('.rv, .zoom, .hl, h2, .areas article').forEach(el => revealer.observe(el));
 
 // Activity picture follows the text
 const shots = $$('.stage .photo');
@@ -75,12 +125,28 @@ const areaWatcher = new IntersectionObserver(items => items.forEach(i => {
 $$('.areas article').forEach(a => areaWatcher.observe(a));
 
 // Scroll-linked: header, hero photos, step line
-const header = $('header'), steps = $('.steps'), layers = $$('[data-speed]');
+const header = $('header'), steps = $('.steps'), statements = $$('.huge'), rows = $$('.row'), deep = $$('.purpose .photo, .health .photo');
 let waiting = false;
 function scrolled() {
   waiting = false;
   header.classList.toggle('stuck', scrollY > 60);
-  if (scrollY < innerHeight * 1.3) layers.forEach(l => { l.style.translate = moving && innerWidth > 820 ? `0 ${scrollY * l.dataset.speed}px` : ''; });
+  const vh = innerHeight, page = root.scrollHeight - vh;
+  header.style.setProperty('--read', page > 0 ? scrollY / page : 0);
+  if (moving) {
+    statements.forEach(p => {
+      const r = p.getBoundingClientRect(), t = $$('.t', p);
+      const n = (vh * .88 - r.top) / (vh * .3 + r.height) * t.length;
+      t.forEach((s, i) => s.classList.toggle('lit', i < n));
+    });
+    rows.forEach(w => {
+      const r = w.getBoundingClientRect();
+      if (r.top < vh * 1.2 && r.bottom > -100) w.style.setProperty('--x', `${(vh - r.top) * .28 * w.dataset.dir}px`);
+    });
+    deep.forEach(f => {
+      const r = f.getBoundingClientRect();
+      if (r.top < vh && r.bottom > 0) $('img', f).style.setProperty('--y', `${((r.top + r.height / 2) / vh - .5) * -11}%`);
+    });
+  }
   const r = steps.getBoundingClientRect();
   steps.style.setProperty('--p', moving ? Math.min(1, Math.max(0, (innerHeight * .65 - r.top) / r.height)) : 1);
 }
