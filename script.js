@@ -109,7 +109,7 @@ $$('h2').forEach(h => {
     w.append(s); h.append(i ? ' ' : '', w);
   });
 });
-$$('.rv, .zoom, .hl, h2, .areas article').forEach(el => revealer.observe(el));
+$$('.rv, .zoom, .hl, h2, .areas article, .room').forEach(el => revealer.observe(el));
 
 // Activity picture follows the text
 const shots = $$('.stage .photo');
