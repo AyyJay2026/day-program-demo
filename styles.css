@@ -243,7 +243,7 @@ footer .brand{color:#fff;margin-bottom:20px}
  .steps li{padding-left:78px}.steps li>b{width:56px;height:56px;font-size:24px}.steps::before,.steps i{left:26px}
  .btn{width:100%;justify-content:center}.opts span{padding:0 15px}
 }
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(prefers-reduced-motion:reduce){html:not(.motion){scroll-behavior:auto}html:not(.motion) *,html:not(.motion) *::before,html:not(.motion) *::after{animation:none!important;transition:none!important}}
 .motion .paused .panel{animation-play-state:running,paused}
 .motion .paused .scene img,.motion .paused .hours i{animation-play-state:paused!important}
 .still,.still *{scroll-behavior:auto;animation:none!important;transition:none!important}
@@ -290,3 +290,4 @@ footer .brand{color:#fff;margin-bottom:20px}
  .say{padding:16px 24px 30px}
 }
 nav a,.brand mark{white-space:nowrap}
+.still #motion{background:var(--sun);color:var(--plum);border-radius:99px;padding:8px 18px;font-weight:700;text-decoration:none}
